@@ -1,0 +1,731 @@
+{
+  "schemaVersion": 1,
+  "id": "maka.context-menu",
+  "displayName": "Context Menu",
+  "description": "Create, toggle, reorder and remove system right-click menu actions for files and folders on macOS and Windows.",
+  "application": {
+    "host": {
+      "implementation": {
+        "kind": "javascript",
+        "module": "host.js",
+        "realm": "dedicated"
+      },
+      "configuration": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "imports": {},
+      "exports": {
+        "contextMenu": {
+          "contract": {
+            "name": "maka.context_menu.ContextMenu",
+            "version": 1,
+            "transport": "remote",
+            "interface": {
+              "kind": "service",
+              "methods": {
+                "list": {
+                  "mode": "query",
+                  "input": {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "title": "ContextMenuListInput",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {}
+                  },
+                  "output": {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "title": "ContextMenuListOutput",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "supported",
+                      "platform",
+                      "servicesDir",
+                      "managed",
+                      "external",
+                      "installedApps"
+                    ],
+                    "properties": {
+                      "supported": {
+                        "type": "boolean"
+                      },
+                      "platform": {
+                        "type": "string",
+                        "enum": [
+                          "macos",
+                          "windows",
+                          "linux"
+                        ]
+                      },
+                      "servicesDir": {
+                        "type": "string"
+                      },
+                      "managed": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/$defs/ManagedContextMenuEntry"
+                        }
+                      },
+                      "external": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/$defs/ExternalContextMenuEntry"
+                        }
+                      },
+                      "installedApps": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "$defs": {
+                      "ManagedContextMenuEntry": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "id",
+                          "name",
+                          "order",
+                          "path"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "order": {
+                            "type": "integer",
+                            "format": "uint32",
+                            "minimum": 0
+                          },
+                          "path": {
+                            "type": "string"
+                          },
+                          "scope": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "all",
+                              "files",
+                              "folders",
+                              null
+                            ]
+                          },
+                          "actionKind": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "new_file",
+                              "open_with",
+                              "copy_path",
+                              "custom_command",
+                              null
+                            ]
+                          }
+                        }
+                      },
+                      "ExternalContextMenuEntry": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "name",
+                          "path"
+                        ],
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "path": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "resources": {}
+                },
+                "sync": {
+                  "mode": "mutation",
+                  "input": {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "title": "ContextMenuSyncInput",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "items"
+                    ],
+                    "properties": {
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/$defs/ContextMenuItemInput"
+                        }
+                      }
+                    },
+                    "$defs": {
+                      "ContextMenuItemInput": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "id",
+                          "name",
+                          "enabled",
+                          "scope",
+                          "actionKind"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "scope": {
+                            "type": "string",
+                            "enum": [
+                              "all",
+                              "files",
+                              "folders"
+                            ]
+                          },
+                          "actionKind": {
+                            "type": "string",
+                            "enum": [
+                              "new_file",
+                              "open_with",
+                              "copy_path",
+                              "custom_command"
+                            ]
+                          },
+                          "extension": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "default": null
+                          },
+                          "defaultName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "default": null
+                          },
+                          "template": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "default": null
+                          },
+                          "appPath": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "default": null
+                          },
+                          "command": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "default": null
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "output": {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "title": "ContextMenuSyncOutput",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "syncedCount",
+                      "removedCount",
+                      "servicesDir",
+                      "flushed",
+                      "managedIds"
+                    ],
+                    "properties": {
+                      "syncedCount": {
+                        "type": "integer",
+                        "format": "uint32",
+                        "minimum": 0
+                      },
+                      "removedCount": {
+                        "type": "integer",
+                        "format": "uint32",
+                        "minimum": 0
+                      },
+                      "servicesDir": {
+                        "type": "string"
+                      },
+                      "flushed": {
+                        "type": "boolean"
+                      },
+                      "managedIds": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "resources": {}
+                },
+                "remove": {
+                  "mode": "mutation",
+                  "input": {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "title": "ContextMenuRemoveInput",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "output": {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "title": "ContextMenuRemoveOutput",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "removed",
+                      "id",
+                      "servicesDir",
+                      "flushed"
+                    ],
+                    "properties": {
+                      "removed": {
+                        "type": "boolean"
+                      },
+                      "id": {
+                        "type": "string"
+                      },
+                      "servicesDir": {
+                        "type": "string"
+                      },
+                      "flushed": {
+                        "type": "boolean"
+                      }
+                    }
+                  },
+                  "resources": {}
+                }
+              }
+            }
+          },
+          "availability": "required"
+        }
+      }
+    },
+    "ui": {
+      "module": "ui.js",
+      "configuration": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "imports": {
+        "contextMenu": {
+          "contract": {
+            "name": "maka.context_menu.ContextMenu",
+            "version": 1,
+            "transport": "remote",
+            "interface": {
+              "kind": "service",
+              "methods": {
+                "list": {
+                  "mode": "query",
+                  "input": {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "title": "ContextMenuListInput",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {}
+                  },
+                  "output": {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "title": "ContextMenuListOutput",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "supported",
+                      "platform",
+                      "servicesDir",
+                      "managed",
+                      "external",
+                      "installedApps"
+                    ],
+                    "properties": {
+                      "supported": {
+                        "type": "boolean"
+                      },
+                      "platform": {
+                        "type": "string",
+                        "enum": [
+                          "macos",
+                          "windows",
+                          "linux"
+                        ]
+                      },
+                      "servicesDir": {
+                        "type": "string"
+                      },
+                      "managed": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/$defs/ManagedContextMenuEntry"
+                        }
+                      },
+                      "external": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/$defs/ExternalContextMenuEntry"
+                        }
+                      },
+                      "installedApps": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "$defs": {
+                      "ManagedContextMenuEntry": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "id",
+                          "name",
+                          "order",
+                          "path"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "order": {
+                            "type": "integer",
+                            "format": "uint32",
+                            "minimum": 0
+                          },
+                          "path": {
+                            "type": "string"
+                          },
+                          "scope": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "all",
+                              "files",
+                              "folders",
+                              null
+                            ]
+                          },
+                          "actionKind": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "new_file",
+                              "open_with",
+                              "copy_path",
+                              "custom_command",
+                              null
+                            ]
+                          }
+                        }
+                      },
+                      "ExternalContextMenuEntry": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "name",
+                          "path"
+                        ],
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "path": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "resources": {}
+                },
+                "sync": {
+                  "mode": "mutation",
+                  "input": {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "title": "ContextMenuSyncInput",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "items"
+                    ],
+                    "properties": {
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/$defs/ContextMenuItemInput"
+                        }
+                      }
+                    },
+                    "$defs": {
+                      "ContextMenuItemInput": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "id",
+                          "name",
+                          "enabled",
+                          "scope",
+                          "actionKind"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "scope": {
+                            "type": "string",
+                            "enum": [
+                              "all",
+                              "files",
+                              "folders"
+                            ]
+                          },
+                          "actionKind": {
+                            "type": "string",
+                            "enum": [
+                              "new_file",
+                              "open_with",
+                              "copy_path",
+                              "custom_command"
+                            ]
+                          },
+                          "extension": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "default": null
+                          },
+                          "defaultName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "default": null
+                          },
+                          "template": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "default": null
+                          },
+                          "appPath": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "default": null
+                          },
+                          "command": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "default": null
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "output": {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "title": "ContextMenuSyncOutput",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "syncedCount",
+                      "removedCount",
+                      "servicesDir",
+                      "flushed",
+                      "managedIds"
+                    ],
+                    "properties": {
+                      "syncedCount": {
+                        "type": "integer",
+                        "format": "uint32",
+                        "minimum": 0
+                      },
+                      "removedCount": {
+                        "type": "integer",
+                        "format": "uint32",
+                        "minimum": 0
+                      },
+                      "servicesDir": {
+                        "type": "string"
+                      },
+                      "flushed": {
+                        "type": "boolean"
+                      },
+                      "managedIds": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "resources": {}
+                },
+                "remove": {
+                  "mode": "mutation",
+                  "input": {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "title": "ContextMenuRemoveInput",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "output": {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "title": "ContextMenuRemoveOutput",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "removed",
+                      "id",
+                      "servicesDir",
+                      "flushed"
+                    ],
+                    "properties": {
+                      "removed": {
+                        "type": "boolean"
+                      },
+                      "id": {
+                        "type": "string"
+                      },
+                      "servicesDir": {
+                        "type": "string"
+                      },
+                      "flushed": {
+                        "type": "boolean"
+                      }
+                    }
+                  },
+                  "resources": {}
+                }
+              }
+            }
+          },
+          "cardinality": {
+            "kind": "one"
+          }
+        }
+      },
+      "contributions": {
+        "tool": {
+          "kind": "view",
+          "contract": "maka.quick-launcher.tool"
+        },
+        "panel": {
+          "kind": "view",
+          "contract": "maka.quick-launcher.panel"
+        }
+      }
+    }
+  },
+  "localizations": {
+    "zh-CN": {
+      "displayName": "右键菜单",
+      "description": "在 macOS 和 Windows 上可视化新增、启停、排序和删除文件与文件夹的系统右键菜单项。"
+    },
+    "zh-TW": {
+      "displayName": "右鍵功能表",
+      "description": "在 macOS 與 Windows 上視覺化新增、啟停、排序與刪除檔案與資料夾的系統右鍵功能表項目。"
+    },
+    "zh-HK": {
+      "displayName": "右鍵選單",
+      "description": "在 macOS 和 Windows 上視覺化新增、啟停、排序和刪除檔案與檔案夾的系統右鍵選單項目。"
+    },
+    "ja": {
+      "displayName": "コンテキストメニュー",
+      "description": "macOS・Windows でファイルやフォルダの右クリックメニュー項目を追加・切替・並び替え・削除できます。"
+    },
+    "ko": {
+      "displayName": "컨텍스트 메뉴",
+      "description": "macOS와 Windows에서 파일 및 폴더의 시스템 우클릭 메뉴 항목을 추가, 전환, 정렬, 삭제합니다."
+    },
+    "es": {
+      "displayName": "Menú contextual",
+      "description": "Crea, activa, reordena y elimina acciones del menú contextual del sistema para archivos y carpetas en macOS y Windows."
+    },
+    "fr": {
+      "displayName": "Menu contextuel",
+      "description": "Créez, activez, réorganisez et supprimez les actions du menu contextuel système pour les fichiers et dossiers sur macOS et Windows."
+    },
+    "de": {
+      "displayName": "Kontextmenü",
+      "description": "Erstelle, aktiviere, sortiere und entferne Kontextmenü-Aktionen für Dateien und Ordner unter macOS und Windows."
+    },
+    "pt-BR": {
+      "displayName": "Menu de contexto",
+      "description": "Crie, ative, reordene e remova ações do menu de contexto do sistema para arquivos e pastas no macOS e Windows."
+    },
+    "ru": {
+      "displayName": "Контекстное меню",
+      "description": "Создавайте, включайте, упорядочивайте и удаляйте пункты контекстного меню системы для файлов и папок в macOS и Windows."
+    },
+    "it": {
+      "displayName": "Menu contestuale",
+      "description": "Crea, attiva, riordina e rimuovi le azioni del menu contestuale di sistema per file e cartelle su macOS e Windows."
+    }
+  }
+}
